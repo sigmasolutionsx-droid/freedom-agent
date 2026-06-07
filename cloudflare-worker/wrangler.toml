@@ -1,0 +1,38 @@
+name = "freedom-agent-worker"
+main = "index.ts"
+compatibility_date = "2025-06-01"
+compatibility_flags = ["nodejs_compat"]
+
+# ── AI Binding (Cloudflare Workers AI) ───────────────────────────────────────
+[ai]
+binding = "AI"
+
+# ── KV — conversation cache + rate limits ─────────────────────────────────────
+[[kv_namespaces]]
+binding = "AGENT_KV"
+id      = "YOUR_KV_NAMESPACE_ID"
+
+# ── R2 — file storage (Slack uploads, artifacts) ─────────────────────────────
+[[r2_buckets]]
+binding        = "AGENT_R2"
+bucket_name    = "freedom-agent-files"
+
+# ── D1 — lightweight routing logs ─────────────────────────────────────────────
+[[d1_databases]]
+binding      = "AGENT_D1"
+database_name = "freedom-agent-logs"
+database_id   = "YOUR_D1_DATABASE_ID"
+
+# ── Secrets (set via `wrangler secret put`) ───────────────────────────────────
+# SLACK_SIGNING_SECRET
+# SLACK_BOT_TOKEN
+# NF_MCP_URL            → https://freedom-agent.up.railway.app  (from Railway dashboard)
+# NF_MCP_SECRET         → shared secret for Worker→Railway auth
+
+# ── Routes ────────────────────────────────────────────────────────────────────
+[[routes]]
+pattern = "agent.yourdomain.com/*"
+zone_name = "yourdomain.com"
+
+[env.production]
+name = "freedom-agent-worker-prod"
